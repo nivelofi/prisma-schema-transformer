@@ -1,0 +1,29 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model batches {
+  id    Int     @id
+  items items[]
+  notes notes[]
+  tags  tags[]
+}
+
+model items {
+  id       Int      @id
+  batch_id Int?
+  batch    batches? @relation(fields: [batch_id], references: [id], onDelete: Restrict)
+}
+
+model notes {
+  id       Int     @id
+  batch_id Int
+  batch    batches @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+}
+
+model tags {
+  id       Int      @id
+  batch_id Int?
+  batch    batches? @relation(fields: [batch_id], references: [id])
+}

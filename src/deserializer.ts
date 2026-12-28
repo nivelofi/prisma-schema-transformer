@@ -88,14 +88,15 @@ const handlers = (type, kind) => {
 // Handler for Attributes
 // https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-schema/data-model#attributes
 function handleAttributes(attributes: Attribute, kind: DMMF.FieldKind, type: string) {
-	const {relationFromFields, relationToFields, relationName} = attributes;
+	const {relationFromFields, relationToFields, relationName, relationOnDelete} = attributes;
 	if (kind === 'scalar') {
 		return `${Object.keys(attributes).map(each => handlers(type, kind)[each](attributes[each])).join(' ')}`;
 	}
 
 	if (kind === 'object' && relationFromFields) {
+		const onDelete = relationOnDelete ? `, onDelete: ${relationOnDelete}` : '';
 		return relationFromFields.length > 0 ?
-			`@relation(name: "${relationName}", fields: [${relationFromFields}], references: [${relationToFields}])` :
+			`@relation(name: "${relationName}", fields: [${relationFromFields}], references: [${relationToFields}]${onDelete})` :
 			`@relation(name: "${relationName}")`;
 	}
 
